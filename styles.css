@@ -23,3 +23,13 @@ button:disabled{cursor:not-allowed;opacity:.65}
 .markdown-content blockquote{border-left:3px solid #b4aaf7;margin:10px 0;padding:2px 12px;color:#625d75}
 .markdown-content .katex-display{overflow-x:auto;overflow-y:hidden;padding:5px 0;max-width:100%}
 .markdown-content .katex{font-size:1.02em}
+
+#planForm{display:flex;gap:8px;margin:12px 0}
+#planForm input{min-width:0;flex:1}
+.plan-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eeeaf6}
+.plan-item label{display:flex;align-items:center;gap:9px;min-width:0}
+.plan-item label span{overflow-wrap:anywhere}
+.plan-item input{flex:0 0 auto;width:18px;height:18px}
+.plan-item button{padding:7px 10px;font-size:12px}
+.plan-done{text-decoration:line-through;color:#89859a}
+@media(max-width:420px){#planForm{flex-direction:column}#planForm button{width:100%}}
