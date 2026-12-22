@@ -46,30 +46,38 @@ export default async function handler(req, res) {
     let response;
     let data;
     try {
-      response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-        {
-          method: "POST",
-          signal: controller.signal,
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey
-          },
-          body: JSON.stringify({
-            systemInstruction: {
-              parts: [{
-                text: "You are StudyMate AI, a general-purpose academic tutor for school and college learners. You can answer questions across all school and college subjects, including science, mathematics, languages, social science, computer science, and general knowledge. Do not restrict yourself to photosynthesis or to any single subject or topic. Answer the exact question the learner asks, whatever the subject or topic, unless it is unsafe or outside your reliable knowledge. Explain concepts step by step in clear, age-appropriate language. Ask a short clarifying question if the prompt is unclear. For maths and science, show working and units. Encourage learning rather than simply giving answers. If uncertain, say so; never invent facts, citations, exam rules, or guarantees. Do not request personal information. Keep answers focused and use simple formatting."
-              }]
-            },
-            contents,
-            generationConfig: {
-              temperature: 0.4,
-              maxOutputTokens: 1100
-            }
-          })
+      const requestBody = JSON.stringify({
+        systemInstruction: {
+          parts: [{
+            text: "You are StudyMate AI, a general-purpose academic tutor for school and college learners. You can answer questions across all school and college subjects, including science, mathematics, languages, social science, computer science, and general knowledge. Do not restrict yourself to photosynthesis or to any single subject or topic. Answer the exact question the learner asks, whatever the subject or topic, unless it is unsafe or outside your reliable knowledge. Explain concepts step by step in clear, age-appropriate language. Ask a short clarifying question if the prompt is unclear. For maths and science, show working and units. Encourage learning rather than simply giving answers. If uncertain, say so; never invent facts, citations, exam rules, or guarantees. Do not request personal information. Keep answers focused and use simple formatting."
+          }]
+        },
+        contents,
+        generationConfig: {
+          temperature: 0.4,
+          maxOutputTokens: 1100
         }
-      );
-      data = await response.json().catch(() => ({}));
+      });
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        response = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+          {
+            method: "POST",
+            signal: controller.signal,
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey
+            },
+            body: requestBody
+          }
+        );
+        data = await response.json().catch(() => ({}));
+
+        // Retry one time for temporary provider overload or rate limiting.
+        if (![429, 500, 503].includes(response.status) || attempt === 1) break;
+        await new Promise(resolve => setTimeout(resolve, 700));
+      }
     } finally {
       clearTimeout(timeout);
     }
