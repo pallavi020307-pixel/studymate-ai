@@ -10,6 +10,8 @@ document.querySelector("#year").textContent = new Date().getFullYear();
 const chatForm = document.querySelector("#chatForm");
 const chatInput = document.querySelector("#question");
 const chatBox = document.querySelector("#chat");
+const subjectSelect = document.querySelector("#subject");
+const levelSelect = document.querySelector("#level");
 const chatHistory = [];
 
 function addMessage(label, text, className = "bubble") {
@@ -45,7 +47,7 @@ chatForm.addEventListener("submit", async event => {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: question, history: chatHistory })
+      body: JSON.stringify({ message: question, history: chatHistory, subject: subjectSelect.value, level: levelSelect.value })
     });
     const data = await response.json().catch(() => ({}));
     loading.remove();
