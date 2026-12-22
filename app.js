@@ -7,6 +7,10 @@ document.querySelectorAll("[data-page]").forEach(button => {
 });
 document.querySelector("#year").textContent = new Date().getFullYear();
 
+function localDayKey(date = new Date()) {
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+}
+
 const chatForm = document.querySelector("#chatForm");
 const chatInput = document.querySelector("#question");
 const chatBox = document.querySelector("#chat");
@@ -312,14 +316,14 @@ function updateProgress() {
   let streak = 0;
   const cursor = new Date();
   cursor.setHours(0, 0, 0, 0);
-  const today = cursor.toLocaleDateString("en-CA");
+  const today = localDayKey(cursor);
   const yesterdayDate = new Date(cursor);
   yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-  const yesterday = yesterdayDate.toLocaleDateString("en-CA");
+  const yesterday = localDayKey(yesterdayDate);
   if (!days.has(today) && !days.has(yesterday)) streak = 0;
   else {
     if (!days.has(today)) cursor.setDate(cursor.getDate() - 1);
-    while (days.has(cursor.toLocaleDateString("en-CA"))) {
+    while (days.has(localDayKey(cursor))) {
       streak++;
       cursor.setDate(cursor.getDate() - 1);
     }
@@ -359,7 +363,8 @@ document.querySelector("#next").addEventListener("click", () => {
   }
   finished = true;
   const history = readProgress();
-  history.push({ score, date: new Date().toLocaleDateString(), day: new Date().toLocaleDateString("en-CA"), subject: quizSubject.value, difficulty: quizDifficulty.value });
+  history.push({ score, date: new Date().toLocaleDateString(), day: localDayKey(), subject: quizSubject.value, difficulty: quizDifficulty.value });
+  if (history.length > 200) history.splice(0, history.length - 200);
   try {
     localStorage.setItem("sm-progress", JSON.stringify(history));
   } catch {
@@ -378,6 +383,7 @@ document.querySelector("#next").addEventListener("click", () => {
   updateProgress();
 });
 document.querySelector("#reset").addEventListener("click", () => {
+  if (!window.confirm("Reset all saved quiz scores and history on this device? Your study plan will stay saved.")) return;
   try {
     localStorage.removeItem("sm-progress");
   } catch {
@@ -421,7 +427,10 @@ function renderPlan() {
       const latest = readPlan();
       if (!latest[index]) return;
       latest[index].done = check.checked;
-      savePlan(latest);
+      if (!savePlan(latest)) {
+        planCount.textContent = "Could not save this change in your browser. Check available storage and try again.";
+        return;
+      }
       renderPlan();
     });
     const text = document.createElement("span");
@@ -435,7 +444,10 @@ function renderPlan() {
     remove.addEventListener("click", () => {
       const latest = readPlan();
       latest.splice(index, 1);
-      savePlan(latest);
+      if (!savePlan(latest)) {
+        planCount.textContent = "Could not save this change in your browser. Check available storage and try again.";
+        return;
+      }
       renderPlan();
     });
     row.append(label, remove);
