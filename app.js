@@ -385,5 +385,81 @@ document.querySelector("#reset").addEventListener("click", () => {
   }
   updateProgress();
 });
+
+const planForm = document.querySelector("#planForm");
+const planInput = document.querySelector("#planInput");
+const planList = document.querySelector("#planList");
+const planCount = document.querySelector("#planCount");
+function readPlan() {
+  try {
+    const value = JSON.parse(localStorage.getItem("sm-study-plan") || "[]");
+    return Array.isArray(value) ? value.filter(item => item && typeof item.text === "string") : [];
+  } catch { return []; }
+}
+function savePlan(items) {
+  try { localStorage.setItem("sm-study-plan", JSON.stringify(items)); return true; }
+  catch { return false; }
+}
+function renderPlan() {
+  const items = readPlan();
+  planList.replaceChildren();
+  planCount.textContent = items.filter(item => item.done).length + " / " + items.length + " completed";
+  if (!items.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "Add a topic you want to study today.";
+    planList.appendChild(empty);
+    return;
+  }
+  items.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.className = "plan-item";
+    const label = document.createElement("label");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = Boolean(item.done);
+    check.addEventListener("change", () => {
+      const latest = readPlan();
+      if (!latest[index]) return;
+      latest[index].done = check.checked;
+      savePlan(latest);
+      renderPlan();
+    });
+    const text = document.createElement("span");
+    text.textContent = item.text;
+    if (item.done) text.className = "plan-done";
+    label.append(check, text);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Remove";
+    remove.setAttribute("aria-label", "Remove " + item.text);
+    remove.addEventListener("click", () => {
+      const latest = readPlan();
+      latest.splice(index, 1);
+      savePlan(latest);
+      renderPlan();
+    });
+    row.append(label, remove);
+    planList.appendChild(row);
+  });
+}
+planForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const text = planInput.value.trim();
+  if (!text) return;
+  const items = readPlan();
+  if (items.length >= 20) {
+    planCount.textContent = "Please finish or remove a task before adding more (maximum 20).";
+    return;
+  }
+  items.push({ text: text.slice(0, 100), done: false });
+  if (savePlan(items)) {
+    planInput.value = "";
+    renderPlan();
+  } else {
+    planCount.textContent = "Could not save your plan in this browser.";
+  }
+});
+renderPlan();
+
 updateProgress();
 startQuiz();
