@@ -1,4 +1,8 @@
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "no-referrer");
+
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Use POST for tutor questions." });
@@ -7,54 +11,68 @@ export default async function handler(req, res) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return res.status(503).json({
-      error: "The AI tutor is not configured yet. The app owner must add GEMINI_API_KEY in Vercel."
+      error: "The AI tutor is temporarily unavailable. Please try again later."
     });
   }
 
-  const body = req.body || {};
+  const body = req.body && typeof req.body === "object" && !Array.isArray(req.body)
+    ? req.body
+    : {};
   const message = typeof body.message === "string" ? body.message.trim() : "";
-  const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
 
   if (!message) return res.status(400).json({ error: "Please enter a question." });
   if (message.length > 4000) {
     return res.status(400).json({ error: "Please keep each question under 4,000 characters." });
   }
 
-  const contents = [];
-  for (const item of history) {
+  const suppliedHistory = Array.isArray(body.history) ? body.history.slice(-8) : [];
+  const history = [];
+  let historyChars = 0;
+
+  for (const item of suppliedHistory) {
     if (!item || !["user", "model"].includes(item.role) || typeof item.text !== "string") continue;
-    contents.push({
-      role: item.role,
-      parts: [{ text: item.text.slice(0, 4000) }]
-    });
+    const text = item.text.trim().slice(0, 2000);
+    if (!text) continue;
+    if (historyChars + text.length > 8000) break;
+    history.push({ role: item.role, parts: [{ text }] });
+    historyChars += text.length;
   }
-  contents.push({ role: "user", parts: [{ text: message }] });
+
+  const contents = [...history, { role: "user", parts: [{ text: message }] }];
 
   try {
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey
-        },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{
-              text: "You are StudyMate AI, a patient, accurate learning tutor for school and college learners. Explain concepts step by step in clear, age-appropriate language. Ask a short clarifying question if the prompt is unclear. For maths and science, show working and units. Encourage learning rather than simply giving answers. If uncertain, say so; never invent facts, citations, exam rules, or guarantees. Do not request personal information. Keep answers focused and use simple formatting."
-            }]
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    let response;
+    try {
+      response = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
           },
-          contents,
-          generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 700
-          }
-        })
-      }
-    );
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{
+                text: "You are StudyMate AI, a patient, accurate learning tutor for school and college learners. Explain concepts step by step in clear, age-appropriate language. Ask a short clarifying question if the prompt is unclear. For maths and science, show working and units. Encourage learning rather than simply giving answers. If uncertain, say so; never invent facts, citations, exam rules, or guarantees. Do not request personal information. Keep answers focused and use simple formatting."
+              }]
+            },
+            contents,
+            generationConfig: {
+              temperature: 0.4,
+              maxOutputTokens: 700
+            }
+          })
+        }
+      );
+    } finally {
+      clearTimeout(timeout);
+    }
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       console.error("Gemini API error:", response.status, data?.error?.message || "unknown");
       return res.status(response.status === 429 ? 429 : 502).json({
@@ -66,14 +84,20 @@ export default async function handler(req, res) {
 
     const answer = (data.candidates || [])
       .flatMap(candidate => candidate.content?.parts || [])
-      .map(part => part.text || "")
+      .map(part => typeof part.text === "string" ? part.text : "")
       .join("\n")
       .trim();
 
-    if (!answer) return res.status(502).json({ error: "The AI returned an empty answer. Please try again." });
+    if (!answer) {
+      return res.status(502).json({ error: "The AI returned an empty answer. Please try again." });
+    }
     return res.status(200).json({ answer });
   } catch (error) {
-    console.error("Tutor request failed:", error?.message || error);
-    return res.status(500).json({ error: "Something went wrong. Please try again." });
+    console.error("Tutor request failed:", error?.name || "Error", error?.message || "unknown");
+    return res.status(500).json({
+      error: error?.name === "AbortError"
+        ? "The tutor is taking too long to respond. Please try again."
+        : "Something went wrong. Please try again."
+    });
   }
 }
