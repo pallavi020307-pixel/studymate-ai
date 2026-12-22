@@ -282,6 +282,59 @@ function updateProgress() {
     ? Math.max(...history.map(item => item.score)) + "/5" : "—";
   document.querySelector("#correct").textContent =
     history.reduce((total, item) => total + item.score, 0);
+
+  const subjectStats = {};
+  history.forEach(item => {
+    const subject = item.subject || "Mixed Practice";
+    if (!subjectStats[subject]) subjectStats[subject] = { attempts: 0, correct: 0 };
+    subjectStats[subject].attempts++;
+    subjectStats[subject].correct += item.score;
+  });
+  const rows = Object.entries(subjectStats).sort((a, b) =>
+    (a[1].correct / a[1].attempts) - (b[1].correct / b[1].attempts));
+  const weak = document.querySelector("#weakSubjects");
+  weak.replaceChildren();
+  if (!rows.length) {
+    weak.textContent = "Complete a quiz to see which subjects need more practice.";
+  } else {
+    rows.slice(0, 3).forEach(([subject, stats]) => {
+      const p = document.createElement("p");
+      p.textContent = subject + ": " + Math.round(stats.correct / (stats.attempts * 5) * 100) + "% average (" + stats.attempts + " quiz" + (stats.attempts === 1 ? "" : "zes") + ")";
+      weak.appendChild(p);
+    });
+  }
+  const recommendation = document.querySelector("#recommendation");
+  recommendation.textContent = rows.length
+    ? "Next, practise " + rows[0][0] + " at " + (rows[0][1].correct / rows[0][1].attempts < 3 ? "Easy" : "Medium") + " level, then try again."
+    : "Start with an Easy quiz in any subject. Your results will guide your next step.";
+
+  const days = new Set(history.map(item => item.day || item.dateKey).filter(Boolean));
+  let streak = 0;
+  const cursor = new Date();
+  cursor.setHours(0, 0, 0, 0);
+  const today = cursor.toLocaleDateString("en-CA");
+  const yesterdayDate = new Date(cursor);
+  yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+  const yesterday = yesterdayDate.toLocaleDateString("en-CA");
+  if (!days.has(today) && !days.has(yesterday)) streak = 0;
+  else {
+    if (!days.has(today)) cursor.setDate(cursor.getDate() - 1);
+    while (days.has(cursor.toLocaleDateString("en-CA"))) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+  }
+  document.querySelector("#streak").textContent = streak + (streak === 1 ? " day" : " days");
+  const historyList = document.querySelector("#quizHistory");
+  historyList.replaceChildren();
+  history.slice().reverse().slice(0, 10).forEach(item => {
+    const p = document.createElement("p");
+    p.textContent = (item.day || item.date || "Past attempt") + " · " +
+      (item.subject || "Mixed Practice") + " · " + (item.difficulty || "Easy") +
+      " · " + item.score + "/5";
+    historyList.appendChild(p);
+  });
+  if (!history.length) historyList.textContent = "Your completed quizzes will appear here.";
 }
 
 function startQuiz() {
@@ -306,7 +359,7 @@ document.querySelector("#next").addEventListener("click", () => {
   }
   finished = true;
   const history = readProgress();
-  history.push({ score, date: new Date().toLocaleDateString() });
+  history.push({ score, date: new Date().toLocaleDateString(), day: new Date().toLocaleDateString("en-CA"), subject: quizSubject.value, difficulty: quizDifficulty.value });
   try {
     localStorage.setItem("sm-progress", JSON.stringify(history));
   } catch {
