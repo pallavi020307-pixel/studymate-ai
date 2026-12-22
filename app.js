@@ -98,13 +98,63 @@ chatForm.addEventListener("submit", async event => {
   }
 });
 
-const questions = [
-  ["Which gas do plants absorb for photosynthesis?", ["Oxygen", "Carbon dioxide", "Nitrogen"], 1],
-  ["What is 12 × 8?", ["86", "96", "108"], 1],
-  ["What is the derivative of x²?", ["x", "2x", "x³"], 1],
-  ["Which is the largest ocean?", ["Atlantic", "Indian", "Pacific"], 2],
-  ["What does a thesis statement express?", ["Main argument", "Book title", "Page number"], 0]
-];
+const quizSets = {
+  "Mixed Practice": [
+    ["Which gas do plants absorb for photosynthesis?", ["Oxygen", "Carbon dioxide", "Nitrogen"], 1],
+    ["What is 12 × 8?", ["86", "96", "108"], 1],
+    ["What is the derivative of x²?", ["x", "2x", "x³"], 1],
+    ["Which is the largest ocean?", ["Atlantic", "Indian", "Pacific"], 2],
+    ["What does a thesis statement express?", ["Main argument", "Book title", "Page number"], 0]
+  ],
+  "Mathematics": [
+    ["Solve: 2x + 5 = 15.", ["x = 5", "x = 10", "x = 20"], 0],
+    ["What is 15% of 200?", ["15", "20", "30"], 2],
+    ["What is the area of a rectangle 6 cm by 4 cm?", ["10 cm²", "20 cm²", "24 cm²"], 2],
+    ["What is the value of 3² + 4²?", ["12", "25", "49"], 1],
+    ["What is the derivative of x³?", ["x²", "2x", "3x²"], 2]
+  ],
+  "Physics": [
+    ["What is the SI unit of force?", ["Joule", "Newton", "Watt"], 1],
+    ["Which quantity is speed multiplied by time?", ["Distance", "Acceleration", "Force"], 0],
+    ["What is the approximate speed of light in vacuum?", ["3 × 10⁶ m/s", "3 × 10⁸ m/s", "300 m/s"], 1],
+    ["Which device measures electric current?", ["Voltmeter", "Ammeter", "Thermometer"], 1],
+    ["Energy due to motion is called…", ["Potential energy", "Kinetic energy", "Chemical energy"], 1]
+  ],
+  "Chemistry": [
+    ["What is the chemical symbol for sodium?", ["S", "Na", "So"], 1],
+    ["A solution with pH 3 is…", ["Acidic", "Neutral", "Basic"], 0],
+    ["What is the formula of water?", ["CO₂", "H₂O", "O₂"], 1],
+    ["Which gas is released when an acid reacts with many metals?", ["Oxygen", "Hydrogen", "Nitrogen"], 1],
+    ["How many atoms are in one molecule of CO₂?", ["2", "3", "4"], 1]
+  ],
+  "Biology": [
+    ["Which organelle is the main site of photosynthesis?", ["Mitochondrion", "Chloroplast", "Nucleus"], 1],
+    ["What carries genetic information?", ["DNA", "Starch", "Glucose"], 0],
+    ["Which blood cells help fight infection?", ["Red blood cells", "White blood cells", "Platelets"], 1],
+    ["What is the basic unit of life?", ["Tissue", "Organ", "Cell"], 2],
+    ["Which organ pumps blood around the body?", ["Lungs", "Heart", "Kidney"], 1]
+  ],
+  "History": [
+    ["In which year did India gain independence?", ["1942", "1947", "1950"], 1],
+    ["Who was the first Mughal emperor in India?", ["Akbar", "Babur", "Shah Jahan"], 1],
+    ["The French Revolution began in which year?", ["1789", "1815", "1914"], 0],
+    ["Who led the Salt March in 1930?", ["Mahatma Gandhi", "Subhas Chandra Bose", "Jawaharlal Nehru"], 0],
+    ["The ancient city of Rome was founded in which country?", ["Greece", "Italy", "Egypt"], 1]
+  ],
+  "English": [
+    ["Which word is a noun?", ["Quickly", "Happiness", "Bright"], 1],
+    ["Choose the correct past tense of 'go'.", ["Goed", "Gone", "Went"], 2],
+    ["Which is a synonym of 'brief'?", ["Short", "Huge", "Late"], 0],
+    ["Identify the adjective: 'The clever student smiled.'", ["Student", "Clever", "Smiled"], 1],
+    ["Which punctuation ends a direct question?", ["Comma", "Full stop", "Question mark"], 2]
+  ]
+};
+let questions = quizSets["Mixed Practice"];
+const quizSubject = document.querySelector("#quizSubject");
+quizSubject.addEventListener("change", () => {
+  questions = quizSets[quizSubject.value] || quizSets["Mixed Practice"];
+  startQuiz();
+});
 let questionIndex = 0;
 let score = 0;
 let answered = false;
