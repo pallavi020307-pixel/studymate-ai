@@ -428,6 +428,7 @@ function renderPlan() {
       if (!latest[index]) return;
       latest[index].done = check.checked;
       if (!savePlan(latest)) {
+        renderPlan();
         planCount.textContent = "Could not save this change in your browser. Check available storage and try again.";
         return;
       }
