@@ -149,6 +149,57 @@ const quizSets = {
     ["Which punctuation ends a direct question?", ["Comma", "Full stop", "Question mark"], 2]
   ]
 };
+const quizExplanations = {
+  "Mixed Practice": [
+    "Plants take in carbon dioxide from the air and use it with water and light to make sugars.",
+    "12 × 8 = 96.",
+    "Using the power rule, the derivative of x² is 2x.",
+    "The Pacific Ocean is the largest ocean on Earth.",
+    "A thesis statement presents the central claim or main argument of a piece of writing."
+  ],
+  "Mathematics": [
+    "Subtract 5 from both sides: 2x = 10. Divide by 2, so x = 5.",
+    "15% = 0.15, and 0.15 × 200 = 30.",
+    "Area = length × width = 6 × 4 = 24 cm².",
+    "3² + 4² = 9 + 16 = 25.",
+    "The power rule gives d(xⁿ)/dx = n·xⁿ⁻¹, so the derivative is 3x²."
+  ],
+  "Physics": [
+    "The newton (N) is the SI unit of force.",
+    "Distance = speed × time when speed is constant.",
+    "Light travels at approximately 3 × 10⁸ metres per second in a vacuum.",
+    "An ammeter measures electric current; a voltmeter measures potential difference.",
+    "Kinetic energy is the energy an object has because it is moving."
+  ],
+  "Chemistry": [
+    "Sodium's chemical symbol is Na, from its Latin name natrium.",
+    "A pH below 7 indicates an acidic solution.",
+    "A water molecule contains two hydrogen atoms and one oxygen atom: H₂O.",
+    "Many acids react with metals to produce a salt and hydrogen gas.",
+    "CO₂ contains one carbon atom and two oxygen atoms, three atoms in total."
+  ],
+  "Biology": [
+    "Chloroplasts contain chlorophyll and are where photosynthesis takes place in plant cells.",
+    "DNA stores hereditary instructions used in growth, development and reproduction.",
+    "White blood cells are part of the immune system and help defend the body against infection.",
+    "The cell is the smallest structural and functional unit of living organisms.",
+    "The heart is a muscular organ that pumps blood through the circulatory system."
+  ],
+  "History": [
+    "India became independent from British rule on 15 August 1947.",
+    "Babur founded the Mughal Empire in India after the Battle of Panipat in 1526.",
+    "The French Revolution began in 1789 and transformed France's political and social order.",
+    "Mahatma Gandhi led the Salt March as a nonviolent protest against the British salt tax.",
+    "Rome is the capital city of Italy."
+  ],
+  "English": [
+    "Happiness is a noun because it names a feeling or state; quickly is an adverb and bright is an adjective.",
+    "Went is the simple past tense of the irregular verb go.",
+    "Brief means short in duration or length.",
+    "Clever describes the noun student, so it is an adjective.",
+    "A question mark is used at the end of a direct question."
+  ]
+};
 let questions = quizSets["Mixed Practice"];
 const quizSubject = document.querySelector("#quizSubject");
 quizSubject.addEventListener("change", () => {
@@ -175,9 +226,10 @@ function renderQuestion() {
       answered = true;
       const correct = index === question[2];
       if (correct) score++;
-      document.querySelector("#feedback").textContent = correct
-        ? "Correct!"
-        : "Not quite. Correct answer: " + question[1][question[2]];
+      const explanation = (quizExplanations[quizSubject.value] || quizExplanations["Mixed Practice"])[questionIndex];
+      document.querySelector("#feedback").textContent =
+        (correct ? "Correct! " : "Not quite. Correct answer: " + question[1][question[2]] + ". ") +
+        "Explanation: " + explanation;
       answers.querySelectorAll("button").forEach(option => option.disabled = true);
       const nextButton = document.querySelector("#next");
       nextButton.disabled = false;
