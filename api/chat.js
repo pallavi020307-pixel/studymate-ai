@@ -44,6 +44,7 @@ export default async function handler(req, res) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
     let response;
+    let data;
     try {
       response = await fetch(
         "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
@@ -63,16 +64,15 @@ export default async function handler(req, res) {
             contents,
             generationConfig: {
               temperature: 0.4,
-              maxOutputTokens: 700
+              maxOutputTokens: 1100
             }
           })
         }
       );
+      data = await response.json().catch(() => ({}));
     } finally {
       clearTimeout(timeout);
     }
-
-    const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       console.error("Gemini API error:", response.status, data?.error?.message || "unknown");
       return res.status(response.status === 429 ? 429 : 502).json({
