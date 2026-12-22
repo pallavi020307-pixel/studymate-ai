@@ -7,28 +7,56 @@ document.querySelectorAll("[data-page]").forEach(button => {
 });
 document.querySelector("#year").textContent = new Date().getFullYear();
 
-const samples = [
-  { keys: ["photosynthesis", "plant"], text: "Photosynthesis is how green plants use light energy to make glucose from water and carbon dioxide. Chlorophyll absorbs light; oxygen is released as a by-product." },
-  { keys: ["derivative", "calculus"], text: "A derivative measures the instantaneous rate of change of a function. Geometrically, it is the slope of the tangent to the curve at a point." },
-  { keys: ["revision", "study plan"], text: "Try a 25-minute focus session: choose one topic, recall what you know without notes, check gaps, then solve a few questions and review mistakes." }
-];
-function escapeHtml(value) {
-  return value.replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[char]));
+const chatForm = document.querySelector("#chatForm");
+const chatInput = document.querySelector("#question");
+const chatBox = document.querySelector("#chat");
+const chatHistory = [];
+
+function addMessage(label, text, className = "bubble") {
+  const bubble = document.createElement("div");
+  bubble.className = className;
+  const heading = document.createElement("b");
+  heading.textContent = label + ": ";
+  const body = document.createElement("span");
+  body.textContent = text;
+  bubble.append(heading, body);
+  chatBox.appendChild(bubble);
+  chatBox.scrollTop = chatBox.scrollHeight;
 }
-document.querySelector("#chatForm").addEventListener("submit", event => {
+
+chatForm.addEventListener("submit", async event => {
   event.preventDefault();
-  const input = document.querySelector("#question");
-  const question = input.value.trim();
+  const question = chatInput.value.trim();
   if (!question) return;
-  const answer = samples.find(item =>
-    item.keys.some(key => question.toLowerCase().includes(key))
-  )?.text || "This preview does not have a live AI connection yet. Try asking about photosynthesis, derivatives, or a revision plan. A secure AI service is required for open-ended answers.";
-  document.querySelector("#chat").innerHTML =
-    '<div class="bubble"><b>You:</b> ' + escapeHtml(question) + '</div>' +
-    '<div class="bubble"><b>StudyMate:</b> ' + escapeHtml(answer) + '</div>';
-  input.value = "";
+  chatInput.value = "";
+  addMessage("You", question);
+  const submitButton = chatForm.querySelector("button");
+  submitButton.disabled = true;
+  submitButton.textContent = "Thinking…";
+  const loading = document.createElement("div");
+  loading.className = "bubble";
+  loading.textContent = "StudyMate is preparing an explanation…";
+  chatBox.appendChild(loading);
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: question, history: chatHistory })
+    });
+    const data = await response.json().catch(() => ({}));
+    loading.remove();
+    if (!response.ok) throw new Error(data.error || "The tutor is temporarily unavailable.");
+    addMessage("StudyMate", data.answer);
+    chatHistory.push({ role: "user", text: question }, { role: "model", text: data.answer });
+    if (chatHistory.length > 8) chatHistory.splice(0, chatHistory.length - 8);
+  } catch (error) {
+    loading.remove();
+    addMessage("Notice", error.message || "Could not connect. Please try again.");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "Ask";
+    chatInput.focus();
+  }
 });
 
 const questions = [
