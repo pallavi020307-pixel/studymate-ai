@@ -1,21 +1,33 @@
 # StudyMate AI
 
-An installable, mobile-friendly learning web app prototype for school students, college learners and lifelong learners.
+StudyMate AI is a mobile-friendly learning web app for school students, college learners and independent learners.
 
-## Current features
-- Responsive dashboard and page navigation
-- AI tutor backed by a server-side Gemini API endpoint
-- Five-question practice quiz with immediate feedback
-- Quiz attempt count, best score and correct-answer total saved locally in the browser
-- Offline caching for the app shell (AI tutor requests require an internet connection)
+## Features currently implemented
 
-## Deployment
-The app is deployed on Vercel:
+- Responsive dashboard with Home, AI Tutor, Quiz and Progress sections.
+- AI tutor using a server-side Gemini API endpoint. The API key stays in Vercel environment variables and is never sent to the browser.
+- Subject and learning-level preferences for tutor explanations.
+- Five-question quizzes across Mixed Practice, Mathematics, Physics, Chemistry, Biology, History and English.
+- Easy, Medium and Hard quiz levels, with 105 fixed sample questions and explanations in total.
+- Quiz attempts, best score, correct-answer totals, weaker-subject summaries, recommendations and study streaks.
+- Daily study planner with add, complete and remove actions.
+- Local progress and study-plan storage in the current browser/device.
+- Installable web-app manifest and service-worker app-shell caching. Tutor requests still require an internet connection.
+
+## Live web app
+
 https://studymate-ai-pallavi020307-pixel.vercel.app/
 
-The AI tutor requires the `GEMINI_API_KEY` environment variable to be configured in Vercel. Keep this key server-side; never place it in client-side files or commit it to Git.
+## Environment
 
-## Important limitations before public launch
-This is an early prototype, not a finished production education platform or native Android app. It currently has no user accounts, cloud-synced progress, teacher/parent controls, payments, subscriptions, or signed Android APK/AAB. Quiz content is a small fixed sample. Progress is stored only on the current browser/device and can be lost if browser data is cleared.
+The AI tutor requires the `GEMINI_API_KEY` environment variable in Vercel. Keep it server-side. Never paste it into browser code or commit it to Git.
 
-The public AI endpoint does not yet have distributed rate limiting, user authentication, or abuse monitoring. Do not enter passwords, payment details, or other sensitive personal information. AI answers can be wrong; verify important learning content. Add privacy, child-safety, security, accessibility, and platform-policy reviews before a broad public release.
+## Important limitations before a public launch
+
+This is a web app/PWA prototype, not a native Android application. No signed Android APK/AAB or Play Store release has been produced.
+
+There are no user accounts, cloud-synced progress, teacher/parent controls, payments, or cross-device data sync. Quiz questions are a small fixed sample and are not a substitute for a full syllabus-aligned question bank. Progress and study-plan items are stored only in the current browser/device and may be lost if browser data is cleared.
+
+The public AI endpoint does not yet have distributed rate limiting, user authentication, or comprehensive abuse monitoring. AI answers can be incorrect and should be checked against trusted learning materials. Do not enter passwords, payment details, health details or other sensitive personal information.
+
+Before a broad public release, complete real-device testing, privacy and child-safety review, security/abuse protection, accessibility review, and the relevant Android packaging and store-policy work. Do not describe this prototype as a finished production education platform until those steps are complete.
