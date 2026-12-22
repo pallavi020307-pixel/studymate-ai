@@ -41,7 +41,7 @@ function addAssistantMessage(text) {
     if (window.renderMathInElement) {
       window.renderMathInElement(body, {
         delimiters: [
-          { left: "$", right: "$", display: true },
+          { left: "$$", right: "$$", display: true },
           { left: "\\\\[", right: "\\\\]", display: true },
           { left: "\\\\(", right: "\\\\)", display: false },
           { left: "$", right: "$", display: false }
