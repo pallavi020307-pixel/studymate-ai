@@ -9,3 +9,17 @@ button:disabled{cursor:not-allowed;opacity:.65}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .tutor-options{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:18px 0;max-width:560px}.tutor-options label{font-size:13px;font-weight:700;color:#514b69;align-self:end}.tutor-options label span{font-weight:400;color:#8b8798}.tutor-options select{width:100%;min-width:0;border:1px solid #dedbea;border-radius:10px;padding:11px;background:white;color:#37334d;font:inherit}@media(max-width:420px){.tutor-options{grid-template-columns:1fr;gap:6px}.tutor-options label:not(:first-child){margin-top:7px}}
+
+.markdown-content{display:block;line-height:1.7;overflow-wrap:anywhere}
+.markdown-content>*:first-child{margin-top:0}
+.markdown-content>*:last-child{margin-bottom:0}
+.markdown-content h1,.markdown-content h2,.markdown-content h3{font-size:1.08em;line-height:1.35;margin:16px 0 8px}
+.markdown-content p{margin:9px 0;color:inherit}
+.markdown-content ul,.markdown-content ol{padding-left:1.5rem;margin:8px 0}
+.markdown-content li{margin:5px 0}
+.markdown-content strong{font-weight:750}
+.markdown-content code{background:#e9e6fa;border-radius:4px;padding:2px 5px;font-size:.92em}
+.markdown-content pre{white-space:pre-wrap;overflow-x:auto;background:#f3f1fa;border-radius:9px;padding:12px}
+.markdown-content blockquote{border-left:3px solid #b4aaf7;margin:10px 0;padding:2px 12px;color:#625d75}
+.markdown-content .katex-display{overflow-x:auto;overflow-y:hidden;padding:5px 0;max-width:100%}
+.markdown-content .katex{font-size:1.02em}
