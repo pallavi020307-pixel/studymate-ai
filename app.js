@@ -26,6 +26,39 @@ function addMessage(label, text, className = "bubble") {
   chatBox.scrollTop = chatBox.scrollHeight;
 }
 
+function addAssistantMessage(text) {
+  const bubble = document.createElement("div");
+  bubble.className = "bubble assistant-bubble";
+  const heading = document.createElement("b");
+  heading.textContent = "StudyMate: ";
+  const body = document.createElement("div");
+  body.className = "markdown-content";
+
+  // Render model answers as Markdown, then sanitize before inserting HTML.
+  if (window.marked && window.DOMPurify) {
+    const parsed = window.marked.parse(String(text), { gfm: true, breaks: true });
+    body.innerHTML = window.DOMPurify.sanitize(parsed);
+    if (window.renderMathInElement) {
+      window.renderMathInElement(body, {
+        delimiters: [
+          { left: "$", right: "$", display: true },
+          { left: "\\\\[", right: "\\\\]", display: true },
+          { left: "\\\\(", right: "\\\\)", display: false },
+          { left: "$", right: "$", display: false }
+        ],
+        throwOnError: false,
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+      });
+    }
+  } else {
+    body.textContent = String(text);
+  }
+
+  bubble.append(heading, body);
+  chatBox.appendChild(bubble);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
 chatForm.addEventListener("submit", async event => {
   event.preventDefault();
   const question = chatInput.value.trim();
@@ -52,7 +85,7 @@ chatForm.addEventListener("submit", async event => {
     const data = await response.json().catch(() => ({}));
     loading.remove();
     if (!response.ok) throw new Error(data.error || "The tutor is temporarily unavailable.");
-    addMessage("StudyMate", data.answer);
+    addAssistantMessage(data.answer);
     chatHistory.push({ role: "user", text: question }, { role: "model", text: data.answer });
     if (chatHistory.length > 8) chatHistory.splice(0, chatHistory.length - 8);
   } catch (error) {
