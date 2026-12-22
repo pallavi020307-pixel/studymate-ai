@@ -25,6 +25,11 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Please keep each question under 4,000 characters." });
   }
 
+  const allowedSubjects = ["General", "Mathematics", "Physics", "Chemistry", "Biology", "English", "History", "Geography", "Computer Science", "Economics"];
+  const subject = allowedSubjects.includes(body.subject) ? body.subject : "General";
+  const allowedLevels = ["school", "college", "beginner"];
+  const level = allowedLevels.includes(body.level) ? body.level : "school";
+
   const suppliedHistory = Array.isArray(body.history) ? body.history.slice(-8) : [];
   const history = [];
   let historyChars = 0;
@@ -49,7 +54,7 @@ export default async function handler(req, res) {
       const requestBody = JSON.stringify({
         systemInstruction: {
           parts: [{
-            text: "You are StudyMate AI, a general-purpose academic tutor for school and college learners. You can answer questions across all school and college subjects, including science, mathematics, languages, social science, computer science, and general knowledge. Do not restrict yourself to photosynthesis or to any single subject or topic. Answer the exact question the learner asks, whatever the subject or topic, unless it is unsafe or outside your reliable knowledge. Explain concepts step by step in clear, age-appropriate language. Ask a short clarifying question if the prompt is unclear. For maths and science, show working and units. Encourage learning rather than simply giving answers. If uncertain, say so; never invent facts, citations, exam rules, or guarantees. Do not request personal information. Keep answers focused and use simple formatting."
+            text: "You are StudyMate AI, a general-purpose academic tutor for school and college learners. You can answer questions across all school and college subjects, including science, mathematics, languages, social science, computer science, and general knowledge. Do not restrict yourself to photosynthesis or to any single subject or topic. Answer the exact question the learner asks, whatever the subject or topic, unless it is unsafe or outside your reliable knowledge. Explain concepts step by step in clear, age-appropriate language. Ask a short clarifying question if the prompt is unclear. For maths and science, show working and units. Encourage learning rather than simply giving answers. If uncertain, say so; never invent facts, citations, exam rules, or guarantees. Do not request personal information. Keep answers focused and use simple formatting.\nLearner preference: subject=" + subject + "; level=" + level + ". Use this to tailor explanations, but still answer questions from any subject."
           }]
         },
         contents,
