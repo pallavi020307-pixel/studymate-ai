@@ -13,6 +13,7 @@ StudyMate AI is a mobile-friendly learning web app for school students, college 
 - Daily study planner with add, complete and remove actions.
 - Local progress and study-plan storage in the current browser/device.
 - Installable web-app manifest and service-worker app-shell caching. Tutor requests still require an internet connection.
+- A plain-language privacy and safe-use notice at `privacy.html`; it is not a substitute for a complete legal privacy policy.
 
 ## Live web app
 
