@@ -7,3 +7,5 @@ button:disabled{cursor:not-allowed;opacity:.65}
 #chatForm button{min-width:76px}
 @media(max-width:420px){main{padding:0 16px}h1{font-size:clamp(34px,10vw,46px)}form{gap:7px}input{padding:12px}#chatForm button{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.tutor-options{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:18px 0;max-width:560px}.tutor-options label{font-size:13px;font-weight:700;color:#514b69;align-self:end}.tutor-options label span{font-weight:400;color:#8b8798}.tutor-options select{width:100%;min-width:0;border:1px solid #dedbea;border-radius:10px;padding:11px;background:white;color:#37334d;font:inherit}@media(max-width:420px){.tutor-options{grid-template-columns:1fr;gap:6px}.tutor-options label:not(:first-child){margin-top:7px}}
