@@ -28,6 +28,10 @@ chatForm.addEventListener("submit", async event => {
   event.preventDefault();
   const question = chatInput.value.trim();
   if (!question) return;
+  if (question.length > 4000) {
+    addMessage("Notice", "Please keep each question under 4,000 characters.");
+    return;
+  }
   chatInput.value = "";
   addMessage("You", question);
   const submitButton = chatForm.querySelector("button");
@@ -74,31 +78,47 @@ let finished = false;
 function renderQuestion() {
   const question = questions[questionIndex];
   document.querySelector("#qText").textContent = (questionIndex + 1) + ". " + question[0];
-  document.querySelector("#answers").innerHTML = question[1]
-    .map((answer, index) => '<button type="button" data-answer="' + index + '">' + escapeHtml(answer) + "</button>")
-    .join("");
-  document.querySelector("#feedback").textContent = "Choose one answer.";
-  const nextButton = document.querySelector("#next");
-  nextButton.disabled = true;
-  nextButton.textContent = "Next";
-  document.querySelectorAll("[data-answer]").forEach(button => {
+  const answers = document.querySelector("#answers");
+  answers.replaceChildren();
+  question[1].forEach((answer, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.answer = String(index);
+    button.textContent = answer;
     button.addEventListener("click", () => {
       if (answered || finished) return;
       answered = true;
-      const correct = Number(button.dataset.answer) === question[2];
+      const correct = index === question[2];
       if (correct) score++;
       document.querySelector("#feedback").textContent = correct
         ? "Correct!"
         : "Not quite. Correct answer: " + question[1][question[2]];
-      document.querySelectorAll("[data-answer]").forEach(option => option.disabled = true);
+      answers.querySelectorAll("button").forEach(option => option.disabled = true);
+      const nextButton = document.querySelector("#next");
       nextButton.disabled = false;
       if (questionIndex === questions.length - 1) nextButton.textContent = "Finish quiz";
     });
+    answers.appendChild(button);
   });
+  document.querySelector("#feedback").textContent = "Choose one answer.";
+  const nextButton = document.querySelector("#next");
+  nextButton.disabled = true;
+  nextButton.textContent = "Next";
+}
+
+function readProgress() {
+  try {
+    const value = JSON.parse(localStorage.getItem("sm-progress") || "[]");
+    return Array.isArray(value)
+      ? value.filter(item => item && Number.isFinite(item.score) && item.score >= 0 && item.score <= 5)
+      : [];
+  } catch {
+    return [];
+  }
 }
 
 function updateProgress() {
-  const history = JSON.parse(localStorage.getItem("sm-progress") || "[]");
+  const history = readProgress();
   document.querySelector("#attempts").textContent = history.length;
   document.querySelector("#best").textContent = history.length
     ? Math.max(...history.map(item => item.score)) + "/5" : "—";
@@ -115,7 +135,11 @@ function startQuiz() {
 }
 
 document.querySelector("#next").addEventListener("click", () => {
-  if (finished || !answered) return;
+  if (finished) {
+    startQuiz();
+    return;
+  }
+  if (!answered) return;
   if (questionIndex < questions.length - 1) {
     questionIndex++;
     answered = false;
@@ -123,22 +147,31 @@ document.querySelector("#next").addEventListener("click", () => {
     return;
   }
   finished = true;
-  const history = JSON.parse(localStorage.getItem("sm-progress") || "[]");
+  const history = readProgress();
   history.push({ score, date: new Date().toLocaleDateString() });
-  localStorage.setItem("sm-progress", JSON.stringify(history));
+  try {
+    localStorage.setItem("sm-progress", JSON.stringify(history));
+  } catch {
+    document.querySelector("#feedback").textContent =
+      "Quiz complete, but this browser could not save your progress.";
+  }
   document.querySelector("#qText").textContent = "Quiz complete! Score: " + score + "/5";
-  document.querySelector("#answers").innerHTML = "";
-  document.querySelector("#feedback").textContent = "Nice work. Try again to improve.";
+  document.querySelector("#answers").replaceChildren();
+  if (document.querySelector("#feedback").textContent !==
+      "Quiz complete, but this browser could not save your progress.") {
+    document.querySelector("#feedback").textContent = "Nice work. Try again to improve.";
+  }
   const nextButton = document.querySelector("#next");
   nextButton.disabled = false;
   nextButton.textContent = "Restart quiz";
   updateProgress();
 });
-document.querySelector("#next").addEventListener("click", () => {
-  if (finished) startQuiz();
-});
 document.querySelector("#reset").addEventListener("click", () => {
-  localStorage.removeItem("sm-progress");
+  try {
+    localStorage.removeItem("sm-progress");
+  } catch {
+    document.querySelector("#feedback").textContent = "This browser did not allow progress to be reset.";
+  }
   updateProgress();
 });
 updateProgress();
